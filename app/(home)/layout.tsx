@@ -6,6 +6,7 @@ import Header from "@/component/header/Header";
 import Footer from "@/component/footer/Footer";
 import NextAuthProvider from "@/component/auth/NextAuthProvider";
 import AuthProvider from "@/lib/provider/AuthProvider";
+import CartProvider from "@/lib/provider/CartProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,9 +37,11 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-black">
         <NextAuthProvider>
           <AuthProvider>
+            <CartProvider>
           <Header />
           {children}
           <Footer />
+          </CartProvider>
           </AuthProvider>
         </NextAuthProvider>
       </body>
