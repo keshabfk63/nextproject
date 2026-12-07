@@ -9,6 +9,7 @@ import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import { useAuth } from "@/lib/hook/auth";
 import { useRouter } from "next/navigation";
+import { useCart } from "@/lib/hook/cart";
 
 export default function Header() {
   const router=useRouter();
@@ -24,6 +25,8 @@ export default function Header() {
   const [isDesktopUserOpen, setIsDesktopUserOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileUserOpen, setIsMobileUserOpen] = useState(false);
+
+  const {cartCount}=useCart();
 
   const handleSignOut = async() => {
     setIsDesktopUserOpen(false);
@@ -116,10 +119,15 @@ export default function Header() {
             </Link>
             <Link
               href={isLoggedIn?"/cart":"/login?callbackUrl=/cart"}
-              className="hover:text-gray-200 flex items-center gap-1"
+              className="hover:text-gray-200 flex items-center gap-1 relative"
               aria-label="Shopping Cart"
             >
               <Icon icon="lucide:shopping-cart" className="w-5 h-5" />
+              {
+                cartCount>0&&(
+                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">{cartCount}</span>
+                )
+              }
             </Link>
 
             {/* Desktop Authentication Panel */}
@@ -297,9 +305,16 @@ export default function Header() {
             <Link
               href={isLoggedIn?"/cart":"/login?callbackUrl=/cart"}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 hover:underline py-1"
+              className="flex items-center gap-3 hover:underline py-1 relative"
             >
               <Icon icon="lucide:shopping-cart" className="w-5 h-5" />
+              {
+                cartCount >0 &&(
+                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                    {cartCount}
+                  </span>
+                )
+              }
               <span>Cart</span>
             </Link>
 

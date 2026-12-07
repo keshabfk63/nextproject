@@ -7,6 +7,8 @@ import axiosClient from "@/lib/http/apiConfig";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hook/auth";
 import { addToWishlist, getWishlist, removeFromWishlist } from "@/lib/api/wishlistApi";
+import {useCart} from "@/lib/hook/cart";
+
 interface IProductDetailsProps {
   slug: string;
 }
@@ -34,6 +36,9 @@ export default function ProductDetails({ slug }: IProductDetailsProps) {
   const [isWishlisted,setIsWishlisted]=useState<boolean>(false);
   const [wishlistChecking,setWishlistChecking]=useState<boolean>(false);
 
+  const {addToCart}=useCart();
+  const [cartLoading,setCartLoading]=useState<boolean>(false);
+  const[cartMessage,setCartMessage]=useState<string>("");
   useEffect(
     ()=>{
       const getProductDetails=async ()=>{
@@ -83,10 +88,24 @@ export default function ProductDetails({ slug }: IProductDetailsProps) {
   },[product,loggedInUser]);
 
 
-  const handleAddToCart=()=>{
+  const handleAddToCart=async()=>{
     if(!loggedInUser){
       router.push(`/login?callbackUrl=${encodeURIComponent(pathName)}`);
       return;
+    }
+    try{
+      setCartLoading(true);
+      setCartMessage("");
+      await addToCart(product!._id,1);
+      setCartMessage("Products added to the cart sucessfully")
+    }catch(err:unknown){
+      console.error("Faild to add the products to cart",err);
+      const apiError=err as IapiError;
+      setCartMessage(
+        apiError?.data?.message || apiError?.message ||"Failed to add products to the cart"
+      );
+    }finally{
+      setCartLoading(false);
     }
   }
   const handleAddToWishlist= async()=>{
@@ -200,9 +219,11 @@ export default function ProductDetails({ slug }: IProductDetailsProps) {
               </div>
           {/** add to cart */}
           <div className="pt-2 md:max-w-md flex gap-3">
-            <button type="button" onClick={handleAddToCart} className="w-full flex items-center justify-center gap-2 bg-black text-white font-bold rounded-lg hover:bg-gray-800 shadow-sm cursor-pointer transition-colors py-3">
+            <button type="button" onClick={handleAddToCart} disabled={cartLoading} className="w-full flex items-center justify-center gap-2 bg-black text-white font-bold rounded-lg hover:bg-gray-800 shadow-sm cursor-pointer transition-colors py-3">
               <Icon icon="fa6-solid:cart-shopping" className="w-4 h-4" />
-              Add to cart
+              {
+                cartLoading ?"Adding...":"Add to Cart"
+              }
             </button>
 
             <button type="button" onClick={handleAddToWishlist} disabled={wishlistLoading || wishlistChecking} title={isWishlisted?"Remove from wishlist":"Add to wishlist"} aria-label={isWishlisted?"Remove from wishlist":"Add to wishlist"} 
@@ -218,6 +239,13 @@ export default function ProductDetails({ slug }: IProductDetailsProps) {
             </button>
 
           </div>
+          {
+            cartMessage&&(
+              <p className="text-sm text-center md:text-left text-emarald-600">
+                {cartMessage}
+              </p>
+            )
+          }
           {
             wishlistMessage&&(<p className="text-sm text-center text-gray-600">
               {wishlistMessage}

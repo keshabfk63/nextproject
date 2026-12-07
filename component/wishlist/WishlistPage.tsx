@@ -1,14 +1,11 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import {
-  getWishlist,
-  removeFromWishlist,
-} from "@/lib/api/wishlistApi";
+import { getWishlist, removeFromWishlist } from "@/lib/api/wishlistApi";
+import { useCart } from "@/lib/hook/cart";
 
 interface WishlistProduct {
   _id: string;
@@ -33,6 +30,8 @@ export default function WishPage() {
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
+  const { addToCart } = useCart();
+
   // Fetch wishlist products
   useEffect(() => {
     const fetchWishlist = async () => {
@@ -49,17 +48,13 @@ export default function WishPage() {
 
     fetchWishlist();
   }, []);
-  
-
 
   // Remove product from wishlist
   const handleRemove = async (productId: string) => {
     const previousItems = [...items];
 
     // Optimistically remove from UI
-    setItems((prev) =>
-      prev.filter((item) => item._id !== productId)
-    );
+    setItems((prev) => prev.filter((item) => item._id !== productId));
 
     setRemovingId(productId);
 
@@ -76,6 +71,13 @@ export default function WishPage() {
 
   // Move to cart (implement cart API later)
   const handleMoveToCart = async (product: WishlistProduct) => {
+    try {
+      await addToCart(product._id, 1);
+      await removeFromWishlist(product._id);
+      setItems((prev) => prev.filter((item) => item._id !== product._id));
+    } catch (error) {
+      console.error("Failed to move product to cart:", error);
+    }
     console.log("Moving to cart:", product._id);
   };
 
@@ -86,7 +88,6 @@ export default function WishPage() {
         <div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">
             My Wishlist
-
             {!loading && (
               <span className="ml-2 text-sm sm:text-base font-normal text-gray-500">
                 ({items.length} {items.length === 1 ? "item" : "items"})
@@ -127,7 +128,10 @@ export default function WishPage() {
         /* Empty State */
         <div className="flex flex-col items-center justify-center py-16 sm:py-24 px-4 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
           <div className="p-3.5 bg-white rounded-full shadow-sm mb-4">
-            <Icon icon="mdi:heart-outline" className="h-8 w-8 sm:h-10 sm:w-10 text-gray-400" />
+            <Icon
+              icon="mdi:heart-outline"
+              className="h-8 w-8 sm:h-10 sm:w-10 text-gray-400"
+            />
           </div>
 
           <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
@@ -154,8 +158,7 @@ export default function WishPage() {
               product.images?.[0]?.path ||
               "/placeholder.png";
 
-            const finalPrice =
-              product.afterDiscount ?? product.price;
+            const finalPrice = product.afterDiscount ?? product.price;
 
             return (
               <article
@@ -193,7 +196,10 @@ export default function WishPage() {
                       aria-label={`Remove ${product.name} from wishlist`}
                       className="absolute top-2 right-2 sm:top-3 sm:right-3 p-1.5 sm:p-2 bg-white/90 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-full shadow-sm transition active:scale-95 disabled:opacity-50"
                     >
-                      <Icon icon="mdi:trash-can-outline" className="cursor-pointer h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <Icon
+                        icon="mdi:trash-can-outline"
+                        className="cursor-pointer h-3.5 w-3.5 sm:h-4 sm:w-4"
+                      />
                     </button>
                   </div>
 
@@ -203,9 +209,7 @@ export default function WishPage() {
                       {product.brand || product.category}
                     </p>
 
-                    <Link
-                      href={`/products/${product.slug}/productDetails`}
-                    >
+                    <Link href={`/products/${product.slug}/productDetails`}>
                       <h2 className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 mt-1 line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] hover:underline">
                         {product.name}
                       </h2>
@@ -233,8 +237,13 @@ export default function WishPage() {
                     onClick={() => handleMoveToCart(product)}
                     className="w-full flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-2.5 sm:px-4 bg-black text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-800 active:scale-[0.99] transition"
                   >
-                    <Icon icon="mdi:cart-outline" className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                    <span className="truncate cursor-pointer">Move to Cart</span>
+                    <Icon
+                      icon="mdi:cart-outline"
+                      className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"
+                    />
+                    <span className="truncate cursor-pointer">
+                      Move to Cart
+                    </span>
                   </button>
                 </div>
               </article>
