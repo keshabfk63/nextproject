@@ -14,11 +14,19 @@ import handleBackendFormError from "../utilities/FormErrorHandler";
 import FormLabel from "../ui/formUi/FormLabel";
 import FormInput from "../ui/formUi/FormInput";
 import Image from "next/image";
+interface EsewaPaymentData {
+  gatewayUrl: string;
+  formData: Record<string, string>;
+}
 interface OrderResponse {
   data?: {
-    paymentUrl?: string;
+    order: {
+      _id: string;
+    };
+    payment: EsewaPaymentData;
   };
-  paymentUrl?: string;
+  message?: string;
+  meta: null;
 }
 export default function CheckoutPage() {
   const { loggedInUser } = useAuth();
@@ -85,15 +93,26 @@ export default function CheckoutPage() {
       console.log("order created:", response);
 
       if (data.paymentMethod === "esewa") {
-        const paymentUrl = response.data?.paymentUrl ?? response.paymentUrl;
-        if (!paymentUrl) {
+        const payment = response.data?.payment;
+        if (!payment?.gatewayUrl || !payment?.formData) {
           setError("root.server", {
             message:
-              "order created, but the payment url was not return by the server.",
+              "order created, but the eSewa payment details were not return.",
           });
           return;
         }
-        window.location.assign(paymentUrl);
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = payment.gatewayUrl;
+        Object.entries(payment.formData).forEach(([key, value]) => {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = key;
+          input.value = value;
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
         return;
       }
       //cash on devlivery
@@ -132,7 +151,7 @@ export default function CheckoutPage() {
   if (!cart?.items.length) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <Icon icon="lucide:shoppig-cart" className="w-16 h-16 text-gray-300" />
+        <Icon icon="lucide:shopping-cart" className="w-16 h-16 text-gray-300" />
         <h2 className="text-xl font-bold">Your cart is empty</h2>
         <Link
           href="/products"
@@ -347,10 +366,12 @@ export default function CheckoutPage() {
                       const product = item.product;
                       const price = product.afterDiscount ?? product.price;
                       const imageUrl =
-                        product.images?.[0]?.url || product.images?.[0].path;
+                        product.images?.[0]?.url ||
+                        product.images?.[0].path ||
+                        "";
                       return (
                         <div key={product._id} className="flex gap-3">
-                          <div className="relative h-16 w-14 flex-shrink-0 overflow-hidden rounded-md border">
+                          <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md border">
                             {imageUrl && (
                               <Image
                                 src={imageUrl}
