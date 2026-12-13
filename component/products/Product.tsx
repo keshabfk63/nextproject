@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Product from "@/lib/types/ProductTypes";
 import axiosClient from "@/lib/http/apiConfig";
+import { getImageUrl } from "@/lib/Utils";
 
 interface ApiError {
   data?: {
@@ -36,7 +37,7 @@ export default function ProductPage() {
         setError(
           apiError?.data?.message ||
             apiError?.message ||
-            "failed to load products"
+            "failed to load products",
         );
       } finally {
         setLoading(false);
@@ -67,7 +68,7 @@ export default function ProductPage() {
         {/* Heading and Sort By */}
         <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-3">
           <h1 className="text-xl font-bold tracking-tighter">All products</h1>
-           <div className="flex flex-col sm:flex-row items-stretch sm:items-center  gap-2 sm:gap-3 w-full md:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center  gap-2 sm:gap-3 w-full md:w-auto">
             <input
               type="text"
               placeholder="Search products..."
@@ -75,24 +76,26 @@ export default function ProductPage() {
               onChange={(e) => setSearch(e.target.value)}
               className="border rounded px-2 py-1 text-sm sm:w-64 focus:ring-1 focus:ring-grey-400"
             />
-    
 
-          <div className="flex items-center justify-between sm:justify-start  gap-2 w-full sm:w-auto" >
-            <label htmlFor="sort" className="text-sm sm:text-md font-semibold whitespace-nowrap">
-              Sort by:
-            </label>
-            <select
-              id="sort"
-              className="border rounded px-2 py-1.5 text-sm cursor-pointer flex-1 sm:flex-initial"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-            >
-              <option value="">--sort-by--</option>
-              <option value="low-price">Low Price</option>
-              <option value="high-price">High Price</option>
-              <option value="Newest Arrivals">Newest Arrivals</option>
-            </select>
-          </div>
+            <div className="flex items-center justify-between sm:justify-start  gap-2 w-full sm:w-auto">
+              <label
+                htmlFor="sort"
+                className="text-sm sm:text-md font-semibold whitespace-nowrap"
+              >
+                Sort by:
+              </label>
+              <select
+                id="sort"
+                className="border rounded px-2 py-1.5 text-sm cursor-pointer flex-1 sm:flex-initial"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+              >
+                <option value="">--sort-by--</option>
+                <option value="low-price">Low Price</option>
+                <option value="high-price">High Price</option>
+                <option value="Newest Arrivals">Newest Arrivals</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -112,7 +115,7 @@ export default function ProductPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 border-t-2 pt-3">
             {sortedProducts.map((item) => {
-              const imgSrc=item.images?.[0]?.url;
+              const imgSrc = item.images?.[0]?.url;
               const originalRs = Number(item.price) / 100;
               const finalRs = Number(item.afterDiscount ?? item.price) / 100;
 
@@ -121,17 +124,20 @@ export default function ProductPage() {
                   key={item._id}
                   className="flex flex-col border text-md font-semibold items-center overflow-hidden hover:shadow-md transition-shadow"
                 >
-                  <Link href={`/products/${item.slug}/productDetails`} className="w-full">
+                  <Link
+                    href={`/products/${item.slug}/productDetails`}
+                    className="w-full"
+                  >
                     <div className="w-full h-48 rounded-md overflow-hidden relative border-b">
-                      {imgSrc &&(
+                      {imgSrc && (
                         <Image
-                        src={imgSrc}
-                        fill
-                        unoptimized
-                        sizes="(max-width:640px) 100vw, (max-width:768px) 50vw, 25vw"
-                        alt={`${item.name}-image`}
-                        className="object-contain transition-all hover:scale-105 hover:rotate-12 cursor-pointer ease-in-out duration-500"
-                      />
+                          src={getImageUrl(imgSrc)}
+                          fill
+                          unoptimized
+                          sizes="(max-width:640px) 100vw, (max-width:768px) 50vw, 25vw"
+                          alt={`${item.name}-image`}
+                          className="object-contain transition-all hover:scale-105 hover:rotate-12 cursor-pointer ease-in-out duration-500"
+                        />
                       )}
                     </div>
 
