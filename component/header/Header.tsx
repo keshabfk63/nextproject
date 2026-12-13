@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useState } from "react";
@@ -10,39 +8,37 @@ import Image from "next/image";
 import { useAuth } from "@/lib/hook/auth";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/hook/cart";
+import { getImageUrl } from "@/lib/Utils";
 
 export default function Header() {
-  const router=useRouter();
+  const router = useRouter();
   const { data: session, status } = useSession();
-  const {loggedInUser,logout}=useAuth();
-  console.log("session data:",session,"Status:",status);
-  const isLoggedIn = status === "authenticated"||Boolean(loggedInUser);
-  const userImage = session?.user?.image || loggedInUser?.img?.url||"";
-  const userName=session?.user?.name || loggedInUser?.name||"U";
-
+  const { loggedInUser, logout } = useAuth();
+  console.log("session data:", session, "Status:", status);
+  const isLoggedIn = status === "authenticated" || Boolean(loggedInUser);
+  const userImage = session?.user?.image || loggedInUser?.img?.url || "";
+  const userName = session?.user?.name || loggedInUser?.name || "U";
 
   // Separate states for desktop dropdown and mobile drawer menu toggles
   const [isDesktopUserOpen, setIsDesktopUserOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileUserOpen, setIsMobileUserOpen] = useState(false);
 
-  const {cartCount}=useCart();
+  const { cartCount } = useCart();
 
-  const handleSignOut = async() => {
+  const handleSignOut = async () => {
     setIsDesktopUserOpen(false);
     setIsMobileUserOpen(false);
     setIsMobileMenuOpen(false);
-    if(loggedInUser){
+    if (loggedInUser) {
       await logout();
     }
-    if(status==="authenticated"){
-     await signOut({ callbackUrl: "/" });
-
-    }else{
+    if (status === "authenticated") {
+      await signOut({ callbackUrl: "/" });
+    } else {
       router.push("/");
       router.refresh();
     }
-
   };
 
   return (
@@ -111,23 +107,23 @@ export default function Header() {
           {/* Desktop Utilities Navigation */}
           <nav className="hidden md:flex flex-row gap-6 items-center">
             <Link
-              href={isLoggedIn?"/wishlist":"/login?callbackUrl=/wishlist"}
+              href={isLoggedIn ? "/wishlist" : "/login?callbackUrl=/wishlist"}
               className="hover:text-gray-200 flex items-center gap-1"
               aria-label="WishList"
             >
               <Icon icon="lucide:heart" className="w-5 h-5" />
             </Link>
             <Link
-              href={isLoggedIn?"/cart":"/login?callbackUrl=/cart"}
+              href={isLoggedIn ? "/cart" : "/login?callbackUrl=/cart"}
               className="hover:text-gray-200 flex items-center gap-1 relative"
               aria-label="Shopping Cart"
             >
               <Icon icon="lucide:shopping-cart" className="w-5 h-5" />
-              {
-                cartCount>0&&(
-                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">{cartCount}</span>
-                )
-              }
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             {/* Desktop Authentication Panel */}
@@ -137,9 +133,9 @@ export default function Header() {
                   onClick={() => setIsDesktopUserOpen(!isDesktopUserOpen)}
                   className="cursor-pointer focus:outline-none"
                 >
-                  {userImage? (
+                  {userImage ? (
                     <Image
-                      src={userImage}
+                      src={getImageUrl(userImage)}
                       alt="User Profile"
                       width={32}
                       height={32}
@@ -294,7 +290,7 @@ export default function Header() {
           {/* Mobile Utilities & Auth Management Footer Grid */}
           <div className="flex flex-col gap-4 pt-3 border-t border-red-400/50">
             <Link
-              href={isLoggedIn?"/wishlist":"/login?callbackUrl=/wishlist"}
+              href={isLoggedIn ? "/wishlist" : "/login?callbackUrl=/wishlist"}
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 hover:underline py-1"
             >
@@ -303,18 +299,16 @@ export default function Header() {
             </Link>
 
             <Link
-              href={isLoggedIn?"/cart":"/login?callbackUrl=/cart"}
+              href={isLoggedIn ? "/cart" : "/login?callbackUrl=/cart"}
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 hover:underline py-1 relative"
             >
               <Icon icon="lucide:shopping-cart" className="w-5 h-5" />
-              {
-                cartCount >0 &&(
-                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
-                    {cartCount}
-                  </span>
-                )
-              }
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                  {cartCount}
+                </span>
+              )}
               <span>Cart</span>
             </Link>
 
@@ -325,18 +319,18 @@ export default function Header() {
                   onClick={() => setIsMobileUserOpen(!isMobileUserOpen)}
                   className="flex items-center gap-3 w-full py-1 text-left cursor-pointer focus:outline-none"
                 >
-                  {userImage?(
+                  {userImage ? (
                     <Image
-                    src={userImage}
-                    alt="User"
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="w-7 h-7 rounded-full border border-white object-cover"
-                  />
-                  ):(
+                      src={userImage}
+                      alt="User"
+                      width={28}
+                      height={28}
+                      unoptimized
+                      className="w-7 h-7 rounded-full border border-white object-cover"
+                    />
+                  ) : (
                     <div className="w-7 h-7 rounded-full border border-white font-bold text-xs flex items-center justify-center bg-black/20">
-                       {userName.charAt(0).toUpperCase()}
+                      {userName.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <span className="font-semibold flex-1">My Account</span>
