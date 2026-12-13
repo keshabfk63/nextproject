@@ -155,9 +155,7 @@ export default function WishPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {items.map((product) => {
             const imageUrl =
-              product.images?.[0]?.url ||
-              product.images?.[0]?.path ||
-              "/placeholder.png";
+              product.images?.[0]?.url || product.images?.[0]?.path || "";
 
             const finalPrice = product.afterDiscount ?? product.price;
 
@@ -177,6 +175,7 @@ export default function WishPage() {
                         src={getImageUrl(imageUrl)}
                         alt={product.name}
                         fill
+                        unoptimized
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         className="object-cover group-hover:scale-105 transition duration-300"
                       />
