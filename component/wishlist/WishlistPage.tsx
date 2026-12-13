@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { getWishlist, removeFromWishlist } from "@/lib/api/wishlistApi";
 import { useCart } from "@/lib/hook/cart";
+import { getImageUrl } from "@/lib/Utils";
 
 interface WishlistProduct {
   _id: string;
@@ -173,7 +174,7 @@ export default function WishPage() {
                       className="block w-full h-full"
                     >
                       <Image
-                        src={imageUrl}
+                        src={getImageUrl(imageUrl)}
                         alt={product.name}
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -210,7 +211,7 @@ export default function WishPage() {
                     </p>
 
                     <Link href={`/products/${product.slug}/productDetails`}>
-                      <h2 className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 mt-1 line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] hover:underline">
+                      <h2 className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 mt-1 line-clamp-2 min-h-8 sm:min-h-10 hover:underline">
                         {product.name}
                       </h2>
                     </Link>

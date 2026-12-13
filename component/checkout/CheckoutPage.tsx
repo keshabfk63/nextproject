@@ -14,6 +14,7 @@ import handleBackendFormError from "../utilities/FormErrorHandler";
 import FormLabel from "../ui/formUi/FormLabel";
 import FormInput from "../ui/formUi/FormInput";
 import Image from "next/image";
+import { getImageUrl } from "@/lib/Utils";
 interface EsewaPaymentData {
   gatewayUrl: string;
   formData: Record<string, string>;
@@ -374,7 +375,7 @@ export default function CheckoutPage() {
                           <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md border">
                             {imageUrl && (
                               <Image
-                                src={imageUrl}
+                                src={getImageUrl(imageUrl)}
                                 alt={product.name}
                                 fill
                                 className="object-cover"
