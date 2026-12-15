@@ -8,8 +8,18 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const getImageUrl = (url: string) => {
   if (!url) return "";
-  if (url.startsWith("http://localhost:9006"))
+  const baseUrl = (API_URL ?? "").replace(/\/+$/, "");
+
+  if (url.startsWith("http://localhost:9006")) {
+    const cleanPath = url
+      .replace("http://localhost:9006", "")
+      .replace(/^\/+/, "");
+    return baseUrl ? `${baseUrl}/${cleanPath}` : `/${cleanPath}`;
     return url.replace("http://localhost:9006", API_URL ?? "");
-  if (url.startsWith("/")) return `${API_URL ?? ""} ${url}`;
-  return url;
+  }
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return url;
+  }
+  const cleanPath = url.replace(/^\/+/, "");
+  return baseUrl ? `${baseUrl}/${cleanPath}` : `/${cleanPath}`;
 };
